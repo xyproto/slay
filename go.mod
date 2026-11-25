@@ -4,8 +4,8 @@ go 1.25.1
 
 require (
 	github.com/xyproto/distrodetector v1.3.2
-	github.com/xyproto/env/v2 v2.5.6
-	github.com/xyproto/files v1.10.8
+	github.com/xyproto/env/v2 v2.6.0
+	github.com/xyproto/files v1.11.1
 )
 
 require (
