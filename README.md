@@ -4,7 +4,7 @@
 ![Standard](https://img.shields.io/badge/C%2B%2B-23-blue.svg)
 [![License](https://img.shields.io/badge/license-BSD3-blue.svg)](https://opensource.org/licenses/BSD-3-Clause)
 
-Zero-configuration build tool for C and C++ projects.
+Zero-configuration build tool for C, C++ and [Brim](https://github.com/xyproto/brim) projects.
 
 Have you ever had a single `main.cpp` file that you just want to compile, without having to make sure the order of flags are correct and ideally without having to provide any flags at all?
 
