@@ -44,3 +44,21 @@ func TestBrimFlags(t *testing.T) {
 		t.Errorf("got %v, want %v", got, want)
 	}
 }
+
+func TestBrimProjectDoesNotDeferToMakefile(t *testing.T) {
+	if shouldDeferToMakefile(Project{IsBrim: true}, BuildOptions{}) {
+		t.Error("Brim projects should be built with brim instead of the Makefile")
+	}
+	if !shouldDeferToMakefile(Project{IsC: true}, BuildOptions{}) {
+		t.Error("plain C projects should still defer to the Makefile")
+	}
+	if shouldDeferToMakefile(Project{IsC: true}, BuildOptions{Watcom: true}) {
+		t.Error("Watcom builds should not defer to the Makefile")
+	}
+	if shouldDeferToMakefile(Project{IsC: true, HasWatcom: true}, BuildOptions{}) {
+		t.Error("Watcom-style Makefiles should not defer to the Makefile")
+	}
+	if shouldDeferToMakefile(Project{IsC: true}, BuildOptions{Win64: true}) {
+		t.Error("win64 builds should not defer to the Makefile")
+	}
+}
