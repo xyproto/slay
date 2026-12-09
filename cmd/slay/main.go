@@ -10,7 +10,7 @@ import (
 	. "github.com/xyproto/slay"
 )
 
-const versionString = "slay 1.3.19"
+const versionString = "slay 1.3.20"
 
 func printHelp() {
 	fmt.Printf(`%s
