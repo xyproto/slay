@@ -33,6 +33,7 @@ func TestMakefileUsesGBA(t *testing.T) {
 }
 
 func TestAssembleGBAFlags(t *testing.T) {
+	t.Setenv("DEVKITARM", t.TempDir())
 	proj := Project{IsC: true, HasGBA: true, Includes: []string{"tonc.h"}}
 	flags := assembleFlags(proj, BuildOptions{})
 	if !flags.GBA {
@@ -66,5 +67,23 @@ func TestGBATitle(t *testing.T) {
 func TestGBAELFName(t *testing.T) {
 	if got := gbaELFName("game.gba"); got != "game.elf" {
 		t.Errorf("gbaELFName = %q, want game.elf", got)
+	}
+}
+
+func TestBuildCompileArgsConfigOnce(t *testing.T) {
+	cfg := "--config=" + gbaClangConfig
+	flags := BuildFlags{Compiler: "clang", CFlags: []string{cfg, "-O2"}, LDFlags: []string{cfg, "-ltonc"}}
+	args := buildCompileArgs(flags, []string{"main.c"}, "main.elf")
+	n := 0
+	for _, a := range args {
+		if a == cfg {
+			n++
+		}
+	}
+	if n != 1 {
+		t.Errorf("args %q have %s %d times, want once", args, cfg, n)
+	}
+	if !slices.Contains(args, "-ltonc") {
+		t.Errorf("args %q are missing -ltonc", args)
 	}
 }
