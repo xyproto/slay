@@ -4,6 +4,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -190,5 +191,28 @@ func TestAutoDetectWatcomBuild(t *testing.T) {
 	}
 	if len(data) < 2 || string(data[:2]) != "MZ" {
 		t.Fatalf("expected an MZ executable")
+	}
+}
+
+func TestDetectWin16(t *testing.T) {
+	skipInCI(t)
+	t.Chdir(t.TempDir())
+	src := "#include <windows.h>\n\nint PASCAL WinMain(HINSTANCE inst, HINSTANCE prev, LPSTR cmd, int show)\n{\n\treturn 0;\n}\n"
+	if err := os.WriteFile("main.c", []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile("Makefile", []byte("main.exe: main.c\n\twcl -q -bt=windows -l=windows -fe=$@ main.c\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	p := detectProject()
+	if !p.HasWatcom || !p.HasWin16 || p.HasWin64 {
+		t.Fatalf("expected a Win16 project, got HasWatcom=%v HasWin16=%v HasWin64=%v", p.HasWatcom, p.HasWin16, p.HasWin64)
+	}
+	bf := assembleWatcomFlags(p, BuildOptions{})
+	if !slices.Contains(bf.CFlags, "-bt=windows") || slices.Contains(bf.CFlags, "-bt=dos") {
+		t.Fatalf("expected Windows flags, got %v", bf.CFlags)
+	}
+	if root := findWatcomRoot(); root != "" && !slices.Contains(bf.IncPaths, filepath.Join(root, "h", "win")) {
+		t.Fatalf("expected the Windows headers in the include paths, got %v", bf.IncPaths)
 	}
 }
